@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>How well do you know Xitadel?</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1cb3ca 0%, #115468 100%);
+            color: #e7f2f8;
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .main-menu, .quiz, .result {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .main-menu img, .result img {
+            border-radius: 16px;
+            margin: 24px;
+            width: 260px;
+            box-shadow: 0 6px 22px 0 #0e3c4f55;
+        }
+        
+        /* Game container in rectangle */
+        .game-container {
+            background: rgba(17, 46, 58, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(28, 214, 214, 0.3);
+            border: 2px solid rgba(28, 214, 214, 0.4);
+            max-width: 720px;
+            width: 90%;
+            padding: 40px;
+            margin: 20px;
+        }
+        
+        .main-menu button, .result button {
+            background: linear-gradient(90deg, #148bbf, #1cd6d6 80%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.25em;
+            padding: 16px 40px;
+            margin: 24px;
+            box-shadow: 0 2px 12px #2588a855;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .main-menu button:hover, .result button:hover {
+            background: linear-gradient(90deg, #1cd6d6 0%, #148bbf 90%);
+            box-shadow: 0 4px 14px #174e5d88;
+        }
+        
+        /* Question block in separate frame */
+        .quiz .question-box {
+            background: rgba(232, 222, 206, 0.15);
+            border: 1px solid rgba(232, 222, 206, 0.3);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+        }
+        
+        .quiz .question-text {
+            font-size: 1.25em;
+            font-weight: 700; /* Bold text */
+            color: #e7f2f8;
+            margin: 0;
+        }
+        
+        .quiz .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 8px; /* Minimum distance between answers */
+        }
+        
+        .quiz .answer-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e4f4fb;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            font-size: 1.1em;
+            padding: 14px 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.23s;
+        }
+        
+        .quiz .answer-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(28, 214, 214, 0.4);
+        }
+        
+        .quiz .answer-btn.correct {
+            background: linear-gradient(90deg, #38e38c, #13a46b 75%);
+            color: #ffffff;
+            border-color: #38e38c;
+        }
+        
+        .quiz .answer-btn.wrong {
+            background: linear-gradient(90deg, #f55252 66%, #ad1d21 100%);
+            color: #ffffff;
+            border-color: #f55252;
+        }
+        
+        .quiz .counter {
+            font-size: 1.05em;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #95f5fd;
+            text-align: center;
+        }
+        
+        .quiz .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .quiz .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #148bbf, #1cd6d6);
+            transition: width 0.3s ease;
+        }
+        
+        .result h2 {
+            font-size: 2.1em;
+            color: #85f1fc;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 700px) {
+            .main-menu img, .result img { width: 92vw; max-width: 260px; }
+            .game-container { padding: 20px; width: 85%; }
+            .quiz .question-box { padding: 16px 18px; }
+            .quiz .question-text { font-size: 1.15em; }
+            .quiz .answers { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-menu" id="main-menu">
+    <div class="game-container">
+        <img src="https://i.ibb.co/WNTyF9ch/wbi-FIs-Tm-400x400.jpg" alt="Xitadel Main" style="margin: 0 auto 24px; display: block;" />
+        <h1 style="text-align: center; margin-bottom: 20px;">How well do you know Xitadel?</h1>
+        <p style="text-align: center; color: #95f5fd; margin-bottom: 30px;">Test your knowledge about the Xitadel platform and Liquid Treasury Tokens</p>
+        <div style="text-align: center;">
+            <button onclick="startQuiz()">Start Quiz</button>
+        </div>
+    </div>
+</div>
+
+<div class="quiz" id="quiz" style="display:none;">
+    <div class="game-container">
+        <div class="counter" id="quiz-counter"></div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+        
+        <!-- Question in separate frame -->
+        <div class="question-box">
+            <div class="question-text" id="question-text"></div>
+        </div>
+        
+        <!-- Answers -->
+        <div class="answers" id="answers-container">
+            <!-- Answers dynamically -->
+        </div>
+    </div>
+</div>
+
+<div class="result" id="result" style="display:none;">
+    <div class="game-container" style="text-align: center;">
+        <img id="result-img" src="" alt="Result" style="margin: 0 auto 24px; display: block;">
+        <h2 id="result-title"></h2>
+        <p id="result-score" style="font-size: 1.3em; color: #95f5fd; margin: 20px 0;"></p>
+        <button onclick="restartQuiz()">Play Again</button>
+    </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+    {
+        q: "What type of tokens does Xitadel issue?",
+        answers: [
+            "NFT",
+            "Liquid Treasury Tokens (LTTs)",
+            "Utility tokens",
+        ],
+        correct: 1
+    },
+    {
+        q: "On which network is the Xitadel platform deployed?",
+        answers: ["Ethereum", "Solana", "Polygon"],
+        correct: 1
+    },
+    {
+        q: "What problem does Xitadel solve?",
+        answers: ["High fees", "Lack of liquidity for treasury tokens", "KYC difficulties"],
+        correct: 1
+    },
+    {
+        q: "What happens to Web3 project governance tokens when issuing LTT?",
+        answers: ["They are burned", "Used as collateral", "Exchanged for NFT"],
+        correct: 1
+    },
+    {
+        q: "What mechanism ensures the security and transparency of LTT?",
+        answers: ["Anonymous issuance", "On-chain audit", "Traditional bank"],
+        correct: 1
+    },
+    {
+        q: "How can an investor earn income through Xitadel?",
+        answers: ["Buying NFT", "Investing in LTT with fixed returns", "Spot market bets"],
+        correct: 1
+    },
+    {
+        q: "Who is the main technology support partner for Xitadel?",
+        answers: ["Chainlink and Wormhole", "Uniswap", "Bitcoin Foundation"],
+        correct: 0
+    },
+    {
+        q: "What type of returns do Xitadel investors receive?",
+        answers: ["Variable rate", "Fixed rate", "Competition rate"],
+        correct: 1
+    },
+    {
+        q: "What does LTT represent in economic terms?",
+        answers: ["A debt instrument similar to a bond", "Spot token", "Lottery ticket"],
+        correct: 0
+    },
+    {
+        q: "Who from OG Solana supported the Xitadel project?",
+        answers: ["Brian Armstrong", "Vitalik Buterin", "Anatoly"],
+        correct: 2
+    },
+    {
+        q: "How is LTT liquidity ensured?",
+        answers: ["Trading on AMM", "OTC deals", "Limited exchange only"],
+        correct: 0
+    },
+    {
+        q: "What function does the Binding Machine Program perform in Xitadel architecture?",
+        answers: ["Token issuance automation", "Graphics rendering", "NFT creation"],
+        correct: 0
+    },
+    {
+        q: "When is Xitadel mainnet launch planned?",
+        answers: ["Q2 2025", "Q3 2025", "Q1 2026"],
+        correct: 1
+    },
+    {
+        q: "What type of credit product is LTT?",
+        answers: ["Multi-asset ETF", "Fixed debt", "Staking"],
+        correct: 1
+    },
+    {
+        q: "How does Xitadel differ from classic lending protocols?",
+        answers: ["Free LTT trading and transparency of conditions", "Complete absence of collateral", "Focus on NFT"],
+        correct: 0
+    },
+    {
+        q: "What is the mission of the Xitadel platform?",
+        answers: ["Build a full on-chain debt market", "Launch NFT marketplace", "Create mobile app"],
+        correct: 0
+    },
+    {
+        q: "What derivative products are planned on Xitadel?",
+        answers: ["Perpetual bonds and CDS", "NFT accessories", "Gaming tokens"],
+        correct: 0
+    },
+    {
+        q: "How is the LTT maturity determined?",
+        answers: ["Randomly on smart contract", "Fixed at issuance", "Manually by administrator"],
+        correct: 1
+    },
+    {
+        q: "What strategy does the Xitadel team use to attract partners?",
+        answers: ["Mentorship from Solana Labs and OG builders", "Targeting NFT communities", "Multi-game integrations"],
+        correct: 0
+    },
+    {
+        q: "Why is LTT not a synthetic product?",
+        answers: ["1:1 collateral coverage", "Arbitrary value formation", "Off-chain calculations"],
+        correct: 0
+    },
+    {
+        q: "What internal token is used in the strategy?",
+        answers: ["$XST", "$SOL", "$ETH"],
+        correct: 0
+    },
+    {
+        q: "How is compliance implemented on the platform?",
+        answers: ["Automation via smart contracts and audits", "No compliance", "Offline KYC only"],
+        correct: 0
+    },
+    {
+        q: "What development prospects for the platform are announced?",
+        answers: ["Derivative products and Vault strategies", "Collectible NFTs", "Gaming DAO"],
+        correct: 0
+    },
+    {
+        q: "What role does smart contract auditing play in Xitadel?",
+        answers: ["Increasing transparency and security", "Mandatory for investors only", "No role"],
+        correct: 0
+    },
+    {
+        q: "In what year was Xitadel founded?",
+        answers: ["2020", "2023", "2025"],
+        correct: 2
+    },
+    {
+        q: "What are the main advantages of LTT for projects?",
+        answers: ["Attracting liquidity without diluting tokenomics", "Marketing only", "Gamification only"],
+        correct: 0
+    },
+    {
+        q: "What team is working on the project?",
+        answers: ["OG Solana founders and DeFi specialists", "Traditional bankers", "NFT artists"],
+        correct: 0
+    },
+    {
+        q: "How can you join the Xitadel community?",
+        answers: ["Discord and X (Twitter)", "Private groups only", "Through NFT drops"],
+        correct: 0
+    },
+    {
+        q: "How is LTT risk assessment performed?",
+        answers: ["Based on open collateral and maturity terms", "Through off-chain forecast", "Through NFT oracles"],
+        correct: 0
+    },
+    {
+        q: "What types of products are planned after the base launch?",
+        answers: ["Obligation perp, CDS, permissionless issuer onboarding", "NFT grades", "Uniswap integration"],
+        correct: 0
+    }
+];
+
+// Fisher-Yates array shuffle
+function shuffle(arr) {
+    let a = arr.slice(), n = a.length;
+    for(let i=n-1; i>0; i--) {
+        const j = Math.floor(Math.random() * (i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+let quizQuestions = [];
+let currentQuestion = 0;
+let correctAnswers = 0;
+
+function startQuiz() {
+    // 10 random non-repeating questions with shuffled answers
+    quizQuestions = shuffle(ALL_QUESTIONS).slice(0,10).map(q => {
+        const indices = [0, 1, 2];
+        const shuffledInd = shuffle(indices);
+        const shuffledAnswers = shuffledInd.map(i => q.answers[i]);
+        const newCorrect = shuffledInd.indexOf(q.correct);
+        return {
+            q: q.q,
+            answers: shuffledAnswers,
+            correct: newCorrect
+        };
+    });
+    correctAnswers = 0;
+    currentQuestion = 0;
+    document.getElementById('main-menu').style.display = 'none';
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('quiz').style.display = 'flex';
+    showQuestion();
+}
+
+function showQuestion() {
+    const questionText = document.getElementById('question-text');
+    const answersContainer = document.getElementById('answers-container');
+    const counter = document.getElementById('quiz-counter');
+    const progressFill = document.getElementById('progress-fill');
+    const qData = quizQuestions[currentQuestion];
+    
+    counter.innerHTML = `Question ${currentQuestion+1} of 10`;
+    progressFill.style.width = `${((currentQuestion) / 10) * 100}%`;
+    
+    // Question in separate frame
+    questionText.textContent = qData.q;
+    
+    // Answers
+    let ansHtml = '';
+    for(let i=0; i<3; i++) {
+        ansHtml += `<button class="answer-btn" onclick="answerClick(${i},this)" tabindex="${i+1}">${qData.answers[i]}</button>`;
+    }
+    answersContainer.innerHTML = ansHtml;
+}
+
+function answerClick(selected, btn) {
+    const buttons = document.querySelectorAll('.answer-btn');
+    buttons.forEach(b=>b.disabled=true);
+    const correct = quizQuestions[currentQuestion].correct;
+    if(selected === correct) {
+        btn.classList.add('correct');
+        correctAnswers++;
+    } else {
+        btn.classList.add('wrong');
+        buttons[correct].classList.add('correct');
+    }
+    setTimeout(()=>{
+        currentQuestion++;
+        if(currentQuestion < 10) showQuestion();
+        else showResult();
+    }, 1100);
+}
+
+function showResult() {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('result').style.display = 'flex';
+    const img = document.getElementById('result-img');
+    const title = document.getElementById('result-title');
+    const score = document.getElementById('result-score');
+    
+    score.textContent = `Your result: ${correctAnswers} out of 10`;
+    
+    if(correctAnswers === 10) {
+        img.src = "https://i.ibb.co/mVPtcw3s/YOU-WON.jpg";
+        title.textContent = "Congratulations! Now you know Xitadel!";
+    } else {
+        img.src = "https://i.ibb.co/bRGtScrr/DON-T-GIVE-UP.jpg";
+        title.textContent = "Don't give up, try again!";
+    }
+}
+
+function restartQuiz() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('main-menu').style.display = 'flex';
+}
+</script>
+</body>
+</html>
